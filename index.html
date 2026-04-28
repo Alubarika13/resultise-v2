@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RESULTISE — Pacientes que llegan y firman</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,700;1,9..144,300;1,9..144,600&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════
+   BRAND TOKENS — RESULTISE
+   Core: deep navy #0B1120 + electric blue #1E6BFF
+   Accent: sky #5BA8FF, white, soft slate
+═══════════════════════════════════════ */
+        :root {
+            --bg: #0B1120;
+            --bg-2: #0F1729;
+            --bg-3: #131e35;
+            --blue: #1E6BFF;
+            --blue-mid: #3d80ff;
+            --blue-soft: #5BA8FF;
+            --blue-glow: rgba(30, 107, 255, 0.18);
+            --blue-glow-strong: rgba(30, 107, 255, 0.32);
+            --white: #FFFFFF;
+            --off-white: #EEF2FF;
+            --slate: #8FA3C8;
+            --slate-dim: #4A5F82;
+            --border: rgba(91, 168, 255, 0.12);
+            --border-m: rgba(91, 168, 255, 0.25);
+            --border-s: rgba(91, 168, 255, 0.5);
+            --success: #22d3a0;
+            --r: 0px;
+            /* border-radius base */
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--off-white);
+            line-height: 1.65;
+            overflow-x: hidden;
+        }
+
+        /* SELECTION */
+        ::selection {
+            background: var(--blue);
+            color: #fff;
+        }
+
+        /* ── SCROLLBAR ── */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--blue);
+            border-radius: 2px;
+        }
+
+        /* ── TYPOGRAPHY ── */
+        h1,
+        h2,
+        h3,
+        h4 {
+            color: var(--white);
+            line-height: 1.12;
+        }
+
+        h1 {
+            font-family: 'Fraunces', serif;
+            font-size: clamp(3rem, 6.5vw, 5.6rem);
+            font-weight: 700;
+        }
+
+        h2 {
+            font-family: 'Fraunces', serif;
+            font-size: clamp(2.2rem, 4.5vw, 3.8rem);
+            font-weight: 600;
+        }
+
+        h3 {
+            font-size: clamp(1.2rem, 2vw, 1.55rem);
+            font-weight: 600;
+        }
+
+        h4 {
+            font-size: 1.05rem;
+            font-weight: 600;
+        }
+
+        p {
+            font-weight: 300;
+            font-size: 1.05rem;
+            color: var(--slate);
+        }
+
+        .italic-serif {
+            font-family: 'Fraunces', serif;
+            font-style: italic;
+            color: var(--blue-soft);
+        }
+
+        strong {
+            font-weight: 600;
+            color: var(--off-white);
+        }
+
+        /* ── CURSOR GLOW ── */
+        .cursor-glow {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(30, 107, 255, 0.07) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.3s;
+        }
+
+        /* ── LAYOUT ── */
+        .wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 6%;
+        }
+
+        .wrap-sm {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 6%;
+        }
+
+        .wrap-xs {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 0 6%;
+        }
+
+        section {
+            padding: 130px 0;
+        }
+
+        /* ── SECTION LABEL ── */
+        .label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--blue-soft);
+            margin-bottom: 1.25rem;
+        }
+
+        .label::before {
+            content: '';
+            display: block;
+            width: 18px;
+            height: 1px;
+            background: var(--blue-soft);
+        }
+
+        /* ── ANIMATED BG GRID ── */
+        .grid-bg {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, black 40%, transparent 100%);
+        }
+
+        /* ── NOISE ── */
+        .noise {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* ══════════════════════════════════════
+   STICKY HEADER — minimal, no links
+══════════════════════════════════════ */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 200;
+            padding: 0 6%;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(11, 17, 32, 0);
+            transition: background 0.5s, border-bottom 0.5s;
+            border-bottom: 1px solid transparent;
+        }
+
+        header.scrolled {
+            background: rgba(11, 17, 32, 0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--white);
+            letter-spacing: 0.06em;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--blue-soft);
+        }
+
+        /* ── BUTTONS ── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: all 0.22s ease;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover::after {
+            opacity: 1;
+        }
+
+        .btn-blue {
+            background: var(--blue);
+            color: #fff;
+            padding: 14px 32px;
+            box-shadow: 0 0 0 0 var(--blue-glow);
+            transition: all 0.25s, box-shadow 0.4s;
+        }
+
+        .btn-blue:hover {
+            background: var(--blue-mid);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px var(--blue-glow-strong), 0 0 0 4px var(--blue-glow);
+        }
+
+        .btn-blue-lg {
+            background: var(--blue);
+            color: #fff;
+            padding: 18px 44px;
+            font-size: 1.02rem;
+            box-shadow: 0 0 32px var(--blue-glow);
+        }
+
+        .btn-blue-lg:hover {
+            background: var(--blue-mid);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 48px var(--blue-glow-strong);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--off-white);
+            padding: 14px 30px;
+            border: 1px solid var(--border-m);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--blue-soft);
+            color: var(--blue-soft);
+        }
+
+        .btn-arrow::after {
+            display: none;
+        }
+
+        .btn-arrow .arrow {
+            display: inline-block;
+            transition: transform 0.22s;
+        }
+
+        .btn-arrow:hover .arrow {
+            transform: translateX(4px);
+        }
+
+        /* ══════════════════════════════════════
+   HERO
+══════════════════════════════════════ */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding: 140px 6% 100px;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 70% 55% at 55% 35%, rgba(30, 107, 255, 0.13) 0%, transparent 65%),
+                radial-gradient(ellipse 50% 70% at 0% 100%, rgba(30, 107, 255, 0.07) 0%, transparent 60%),
+                linear-gradient(175deg, #0B1120 0%, #0d1629 100%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 780px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(30, 107, 255, 0.1);
+            border: 1px solid var(--border-m);
+            border-radius: 100px;
+            padding: 8px 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            color: var(--blue-soft);
+            margin-bottom: 2rem;
+        }
+
+        .hero-badge .dot {
+            width: 7px;
+            height: 7px;
+            background: var(--blue-soft);
+            border-radius: 50%;
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.3;
+                transform: scale(0.6);
+            }
+        }
+
+        .hero h1 {
+            margin-bottom: 1.75rem;
+        }
+
+        .hero h1 .line {
+            display: block;
+            overflow: hidden;
+        }
+
+        .hero h1 .line span {
+            display: block;
+        }
+
+        .hero-sub {
+            font-size: 1.15rem;
+            color: var(--slate);
+            max-width: 600px;
+            line-height: 1.85;
+            margin-bottom: 2.75rem;
+        }
+
+        .hero-proof {
+            display: flex;
+            gap: 0;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            width: fit-content;
+            margin-bottom: 3rem;
+        }
+
+        .hero-proof-item {
+            padding: 1.1rem 2rem;
+            text-align: center;
+            border-right: 1px solid var(--border);
+        }
+
+        .hero-proof-item:last-child {
+            border-right: none;
+        }
+
+        .hero-proof-item .pnum {
+            display: block;
+            font-family: 'Fraunces', serif;
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--white);
+            line-height: 1;
+        }
+
+        .hero-proof-item .pnum.blue {
+            color: var(--blue-soft);
+        }
+
+        .hero-proof-item .pdesc {
+            display: block;
+            font-size: 0.72rem;
+            color: var(--slate);
+            margin-top: 3px;
+            max-width: 120px;
+            line-height: 1.4;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .hero-cta-note {
+            font-size: 0.78rem;
+            color: var(--slate-dim);
+        }
+
+        /* ── Scrolling marquee line ── */
+        .marquee-wrap {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1;
+            border-top: 1px solid var(--border);
+            overflow: hidden;
+            padding: 14px 0;
+            background: rgba(11, 17, 32, 0.5);
+        }
+
+        .marquee-track {
+            display: flex;
+            gap: 60px;
+            width: max-content;
+            animation: marquee 22s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% {
+                transform: translateX(0);
+            }
+
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .marquee-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--slate-dim);
+            letter-spacing: 0.04em;
+        }
+
+        .marquee-item .mi-dot {
+            color: var(--blue-soft);
+        }
+
+        /* ══════════════════════════════════════
+   PROBLEM
+══════════════════════════════════════ */
+        .problem-section {
+            background: var(--bg-2);
+            padding: 130px 0;
+        }
+
+        .problem-intro {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 5rem;
+        }
+
+        .problem-intro h2 {
+            margin: 0.5rem 0 1rem;
+        }
+
+        .problems-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .prob-card {
+            background: var(--bg-2);
+            padding: 2.75rem 2.25rem;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.35s;
+        }
+
+        .prob-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--blue) 0%, var(--blue-soft) 100%);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.45s ease;
+        }
+
+        .prob-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .prob-card:hover {
+            background: var(--bg-3);
+        }
+
+        .prob-num {
+            font-family: 'Fraunces', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            color: rgba(91, 168, 255, 0.06);
+            line-height: 1;
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            user-select: none;
+        }
+
+        .prob-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 3px;
+            background: rgba(30, 107, 255, 0.1);
+            border: 1px solid var(--border-m);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .prob-card h4 {
+            font-size: 1.05rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .prob-card p {
+            font-size: 0.9rem;
+            color: var(--slate);
+            line-height: 1.7;
+        }
+
+        .prob-cite {
+            display: inline-block;
+            margin-top: 1.25rem;
+            font-size: 0.72rem;
+            color: var(--blue-soft);
+            background: rgba(30, 107, 255, 0.08);
+            border: 1px solid var(--border);
+            padding: 4px 12px;
+            border-radius: 100px;
+        }
+
+        /* ══════════════════════════════════════
+   SYSTEM — HOW IT WORKS
+══════════════════════════════════════ */
+        .system-section {
+            background: var(--bg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .system-glow {
+            position: absolute;
+            left: -200px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(30, 107, 255, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .system-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7rem;
+            align-items: start;
+        }
+
+        .system-left {
+            position: sticky;
+            top: 110px;
+        }
+
+        .system-left h2 {
+            margin: 0.5rem 0 1.25rem;
+        }
+
+        .system-left p {
+            margin-bottom: 2.5rem;
+            line-height: 1.8;
+        }
+
+        .sys-promise {
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 1.5rem 1.75rem;
+            margin-top: 2rem;
+        }
+
+        .sys-promise p {
+            font-size: 0.88rem;
+            color: var(--slate);
+            margin: 0;
+            font-style: italic;
+        }
+
+        .sys-promise strong {
+            color: var(--blue-soft);
+        }
+
+        .steps {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .step {
+            display: flex;
+            gap: 2rem;
+            padding: 2.5rem 0;
+            border-bottom: 1px solid var(--border);
+            opacity: 0.35;
+            transform: translateX(8px);
+            transition: opacity 0.4s, transform 0.4s;
+        }
+
+        .step:first-child {
+            padding-top: 0;
+        }
+
+        .step:last-child {
+            border-bottom: none;
+        }
+
+        .step.lit {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .step-n {
+            font-family: 'Fraunces', serif;
+            font-size: 3.2rem;
+            font-weight: 700;
+            color: var(--border-m);
+            min-width: 56px;
+            line-height: 1;
+            transition: color 0.4s;
+        }
+
+        .step.lit .step-n {
+            color: var(--blue);
+        }
+
+        .step-body h4 {
+            font-size: 1.02rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .step-body p {
+            font-size: 0.9rem;
+            color: var(--slate);
+            line-height: 1.7;
+        }
+
+        .step-tag {
+            display: inline-block;
+            margin-top: 0.8rem;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--blue-soft);
+            background: rgba(30, 107, 255, 0.1);
+            border: 1px solid var(--border-m);
+            padding: 3px 12px;
+            border-radius: 100px;
+        }
+
+        /* ══════════════════════════════════════
+   WHY / PILLARS
+══════════════════════════════════════ */
+        .why-section {
+            background: var(--bg-2);
+        }
+
+        .why-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 5rem;
+        }
+
+        .why-header h2 {
+            margin: 0.5rem 0 1rem;
+        }
+
+        .why-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .why-card {
+            background: var(--bg-2);
+            padding: 3rem 2.75rem;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.3s;
+        }
+
+        .why-card::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 0;
+            background: linear-gradient(0deg, rgba(30, 107, 255, 0.06) 0%, transparent 100%);
+            transition: height 0.4s ease;
+        }
+
+        .why-card:hover::after {
+            height: 100%;
+        }
+
+        .why-card:hover {
+            background: var(--bg-3);
+        }
+
+        .why-card-no {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            color: var(--blue-soft);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+        }
+
+        .why-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 0.65rem;
+        }
+
+        .why-card p {
+            font-size: 0.9rem;
+            color: var(--slate);
+            line-height: 1.75;
+        }
+
+        /* ══════════════════════════════════════
+   SPLIT / IMPACT
+══════════════════════════════════════ */
+        .split-section {
+            background: var(--bg);
+            padding: 0;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 600px;
+        }
+
+        .split-left {
+            padding: 100px 8% 100px 6%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .split-left-bg {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 70% 70% at 80% 50%, rgba(30, 107, 255, 0.07) 0%, transparent 70%);
+        }
+
+        .split-left .label,
+        .split-left h2,
+        .split-left p,
+        .split-left .btn {
+            position: relative;
+            z-index: 1;
+        }
+
+        .split-left h2 {
+            margin: 0.5rem 0 1.5rem;
+        }
+
+        .split-left p {
+            margin-bottom: 1.25rem;
+            line-height: 1.85;
+        }
+
+        .split-left .btn {
+            margin-top: 1rem;
+        }
+
+        .split-right {
+            padding: 80px 8% 80px 8%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 2px;
+            background: var(--bg-2);
+        }
+
+        .data-block {
+            padding: 2rem 2.25rem;
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            background: var(--bg);
+            transition: border-color 0.3s, transform 0.3s;
+        }
+
+        .data-block:hover {
+            border-color: var(--border-m);
+            transform: translateX(4px);
+        }
+
+        .data-block .db-stat {
+            font-family: 'Fraunces', serif;
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: var(--blue-soft);
+            line-height: 1;
+            margin-bottom: 0.4rem;
+        }
+
+        .data-block .db-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--off-white);
+        }
+
+        .data-block .db-source {
+            font-size: 0.72rem;
+            color: var(--slate-dim);
+            margin-top: 0.3rem;
+        }
+
+        /* ══════════════════════════════════════
+   WHAT'S INCLUDED
+══════════════════════════════════════ */
+        .includes-section {
+            background: var(--bg-2);
+        }
+
+        .includes-header {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 5rem;
+        }
+
+        .includes-header h2 {
+            margin: 0.5rem 0 1rem;
+        }
+
+        .includes-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .inc-card {
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 2.5rem 2rem;
+            position: relative;
+            transition: border-color 0.3s, transform 0.3s, background 0.3s;
+            cursor: default;
+        }
+
+        .inc-card:hover {
+            border-color: var(--border-m);
+            transform: translateY(-5px);
+            background: var(--bg-3);
+        }
+
+        .inc-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 3px;
+            background: rgba(30, 107, 255, 0.1);
+            border: 1px solid var(--border-m);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            margin-bottom: 1.4rem;
+        }
+
+        .inc-card h4 {
+            font-size: 1rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .inc-card p {
+            font-size: 0.88rem;
+            color: var(--slate);
+            line-height: 1.7;
+        }
+
+        /* ══════════════════════════════════════
+   FAQ
+══════════════════════════════════════ */
+        .faq-section {
+            background: var(--bg);
+        }
+
+        .faq-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 6rem;
+            align-items: start;
+        }
+
+        .faq-left {
+            position: sticky;
+            top: 110px;
+        }
+
+        .faq-left h2 {
+            margin: 0.5rem 0 1.25rem;
+        }
+
+        .faq-left p {
+            line-height: 1.8;
+            margin-bottom: 2rem;
+        }
+
+        .faq-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .faq-item:first-child {
+            border-top: 1px solid var(--border);
+        }
+
+        .faq-q {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem 0;
+            cursor: pointer;
+            gap: 1rem;
+            user-select: none;
+            transition: color 0.2s;
+        }
+
+        .faq-q:hover {
+            color: var(--blue-soft);
+        }
+
+        .faq-q .qt {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--off-white);
+        }
+
+        .faq-q:hover .qt {
+            color: var(--blue-soft);
+        }
+
+        .faq-chevron {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            border: 1px solid var(--border-m);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--slate);
+            font-size: 0.75rem;
+            transition: transform 0.3s, background 0.2s;
+        }
+
+        .faq-item.open .faq-chevron {
+            transform: rotate(45deg);
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #fff;
+        }
+
+        .faq-a {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.3s;
+        }
+
+        .faq-a p {
+            font-size: 0.92rem;
+            color: var(--slate);
+            line-height: 1.8;
+            padding-bottom: 1.5rem;
+        }
+
+        .faq-a .faq-badge {
+            display: inline-block;
+            margin-top: 0.5rem;
+            font-size: 0.72rem;
+            color: var(--blue-soft);
+            background: rgba(30, 107, 255, 0.08);
+            border: 1px solid var(--border);
+            padding: 4px 14px;
+            border-radius: 100px;
+        }
+
+        .faq-item.open .faq-a {
+            max-height: 300px;
+        }
+
+        /* ══════════════════════════════════════
+   PRICING
+══════════════════════════════════════ */
+        .pricing-section {
+            background: var(--bg-2);
+        }
+
+        .pricing-header {
+            text-align: center;
+            max-width: 660px;
+            margin: 0 auto 5rem;
+        }
+
+        .pricing-header h2 {
+            margin: 0.5rem 0 1rem;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .price-card {
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 3rem 2.5rem;
+            position: relative;
+            transition: border-color 0.3s;
+        }
+
+        .price-card.featured {
+            border-color: var(--blue);
+            background: rgba(30, 107, 255, 0.04);
+        }
+
+        .price-card.featured::before {
+            content: 'GARANTÍA INCLUIDA';
+            position: absolute;
+            top: -11px;
+            left: 2.5rem;
+            background: var(--blue);
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            padding: 4px 14px;
+            border-radius: 100px;
+        }
+
+        .price-type {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--blue-soft);
+            margin-bottom: 0.4rem;
+        }
+
+        .price-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 1.75rem;
+        }
+
+        .price-amount {
+            display: flex;
+            align-items: baseline;
+            gap: 2px;
+            margin-bottom: 0.4rem;
+        }
+
+        .pa-cur {
+            font-size: 1.3rem;
+            color: var(--blue-soft);
+        }
+
+        .pa-num {
+            font-family: 'Fraunces', serif;
+            font-size: 3.8rem;
+            font-weight: 700;
+            color: var(--white);
+            line-height: 1;
+        }
+
+        .pa-per {
+            font-size: 0.9rem;
+            color: var(--slate);
+            margin-left: 4px;
+        }
+
+        .price-note {
+            font-size: 0.8rem;
+            color: var(--slate-dim);
+            margin-bottom: 2rem;
+        }
+
+        .price-features {
+            list-style: none;
+            margin-bottom: 2.5rem;
+        }
+
+        .price-features li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 0.65rem 0;
+            font-size: 0.9rem;
+            color: var(--off-white);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .price-features li:last-child {
+            border-bottom: none;
+        }
+
+        .price-features li::before {
+            content: '—';
+            color: var(--blue-soft);
+            font-size: 0.8rem;
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+
+        .guarantee-box {
+            background: rgba(30, 107, 255, 0.06);
+            border: 1px solid var(--border-m);
+            border-radius: 3px;
+            padding: 1rem 1.25rem;
+            font-size: 0.82rem;
+            color: var(--blue-soft);
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+
+        /* ══════════════════════════════════════
+   CTA FULL — CLOSING SECTION
+══════════════════════════════════════ */
+        .cta-section {
+            background: var(--bg);
+            padding: 160px 6%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-bg {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse 80% 70% at 50% 100%, rgba(30, 107, 255, 0.1) 0%, transparent 65%);
+        }
+
+        .cta-bigtext {
+            position: absolute;
+            bottom: -4rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Fraunces', serif;
+            font-size: min(22vw, 280px);
+            font-weight: 700;
+            color: rgba(30, 107, 255, 0.03);
+            white-space: nowrap;
+            letter-spacing: -0.04em;
+            pointer-events: none;
+            line-height: 1;
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cta-content h2 {
+            margin: 0.5rem auto 1.5rem;
+            max-width: 700px;
+        }
+
+        .cta-content p {
+            max-width: 520px;
+            margin: 0 auto 3rem;
+            font-size: 1.1rem;
+        }
+
+        .cta-trust {
+            display: flex;
+            gap: 2.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 2.5rem;
+        }
+
+        .cta-trust-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.82rem;
+            color: var(--slate-dim);
+            font-weight: 400;
+        }
+
+        .cta-trust-item .tick {
+            color: var(--success);
+            font-size: 0.85rem;
+        }
+
+        /* ══════════════════════════════════════
+   FORM SECTION
+══════════════════════════════════════ */
+        .form-section {
+            background: var(--bg-2);
+            padding: 130px 0;
+        }
+
+        .form-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            gap: 6rem;
+            align-items: start;
+        }
+
+        .form-left h2 {
+            margin: 0.5rem 0 1.25rem;
+        }
+
+        .form-left p {
+            margin-bottom: 2.5rem;
+            line-height: 1.85;
+        }
+
+        .form-value-prop {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .fvp-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .fvp-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(30, 107, 255, 0.1);
+            border: 1px solid var(--border-m);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--blue-soft);
+            font-size: 0.8rem;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .fvp-text {
+            font-size: 0.9rem;
+            color: var(--off-white);
+            line-height: 1.65;
+        }
+
+        .fvp-text span {
+            color: var(--slate);
+            font-size: 0.82rem;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .value-compare {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+
+        .vc-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .vc-item .vc-num {
+            font-family: 'Fraunces', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--slate-dim);
+            text-decoration: line-through;
+        }
+
+        .vc-item.active .vc-num {
+            color: var(--blue-soft);
+            text-decoration: none;
+        }
+
+        .vc-item .vc-label {
+            font-size: 0.75rem;
+            color: var(--slate-dim);
+            margin-top: 2px;
+        }
+
+        .vc-item.active .vc-label {
+            color: var(--slate);
+        }
+
+        .vc-arrow {
+            color: var(--blue-soft);
+            font-size: 1.5rem;
+        }
+
+        .form-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 3rem 2.75rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--blue) 0%, var(--blue-soft) 50%, transparent 100%);
+        }
+
+        .form-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: 0.4rem;
+        }
+
+        .form-subtitle {
+            font-size: 0.82rem;
+            color: var(--slate);
+            margin-bottom: 2rem;
+        }
+
+        .fg {
+            margin-bottom: 1.1rem;
+        }
+
+        .fl {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--slate);
+            margin-bottom: 6px;
+        }
+
+        .fi,
+        .fs {
+            width: 100%;
+            background: var(--bg-2);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            padding: 13px 16px;
+            color: var(--white);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.92rem;
+            outline: none;
+            transition: border-color 0.2s, background 0.2s;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .fi::placeholder {
+            color: var(--slate-dim);
+        }
+
+        .fi:focus,
+        .fs:focus {
+            border-color: var(--blue-soft);
+            background: var(--bg-3);
+        }
+
+        .fs option {
+            background: var(--bg-2);
+            color: var(--white);
+        }
+
+        .fg-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .form-submit {
+            width: 100%;
+            margin-top: 0.5rem;
+            background: var(--blue);
+            color: #fff;
+            padding: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: 0.02em;
+            transition: background 0.22s, transform 0.22s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-submit::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .form-submit:hover::before {
+            opacity: 1;
+        }
+
+        .form-submit:hover {
+            background: var(--blue-mid);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 30px var(--blue-glow-strong);
+        }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .form-footer p {
+            font-size: 0.75rem;
+            color: var(--slate-dim);
+        }
+
+        /* ══════════════════════════════════════
+   FOOTER
+══════════════════════════════════════ */
+        footer {
+            background: var(--bg-2);
+            border-top: 1px solid var(--border);
+            padding: 60px 6% 40px;
+        }
+
+        .footer-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-brand {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--white);
+        }
+
+        .footer-brand span {
+            color: var(--blue-soft);
+        }
+
+        .footer-copy {
+            font-size: 0.8rem;
+            color: var(--slate-dim);
+        }
+
+        .footer-legal {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-legal a {
+            font-size: 0.8rem;
+            color: var(--slate-dim);
+            text-decoration: none;
+        }
+
+        .footer-legal a:hover {
+            color: var(--blue-soft);
+        }
+
+        /* ══════════════════════════════════════
+   SCROLL ANIMATIONS
+══════════════════════════════════════ */
+        .sa {
+            opacity: 0;
+            transform: translateY(36px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+
+        .sa.up {
+            transform: translateY(36px);
+        }
+
+        .sa.left {
+            transform: translateX(-36px);
+        }
+
+        .sa.right {
+            transform: translateX(36px);
+        }
+
+        .sa.scale {
+            transform: scale(0.95) translateY(20px);
+        }
+
+        .sa.in {
+            opacity: 1 !important;
+            transform: none !important;
+        }
+
+        .sa.d1 {
+            transition-delay: 0.1s;
+        }
+
+        .sa.d2 {
+            transition-delay: 0.2s;
+        }
+
+        .sa.d3 {
+            transition-delay: 0.3s;
+        }
+
+        .sa.d4 {
+            transition-delay: 0.4s;
+        }
+
+        .sa.d5 {
+            transition-delay: 0.5s;
+        }
+
+        /* ═══════════════════ RESPONSIVE ═══════════════════ */
+        @media(max-width:960px) {
+            .system-layout {
+                grid-template-columns: 1fr;
+                gap: 4rem;
+            }
+
+            .system-left {
+                position: static;
+            }
+
+            .split-section {
+                grid-template-columns: 1fr;
+            }
+
+            .split-left {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .faq-layout {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+            }
+
+            .faq-left {
+                position: static;
+            }
+
+            .pricing-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-layout {
+                grid-template-columns: 1fr;
+                gap: 3.5rem;
+            }
+
+            .problems-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .why-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .includes-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media(max-width:640px) {
+            section {
+                padding: 90px 0;
+            }
+
+            h1 {
+                font-size: 2.6rem;
+            }
+
+            h2 {
+                font-size: 2rem;
+            }
+
+            .hero {
+                padding: 120px 6% 80px;
+            }
+
+            .hero-proof {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .hero-proof-item {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+
+            .hero-proof-item:last-child {
+                border-bottom: none;
+            }
+
+            .hero-cta {
+                flex-direction: column;
+            }
+
+            .hero-cta .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .includes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .cta-trust {
+                gap: 1.25rem;
+            }
+
+            .fg-2 {
+                grid-template-columns: 1fr;
+            }
+
+            footer .footer-inner {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- CURSOR GLOW -->
+    <div class="cursor-glow" id="cg"></div>
+
+    <!-- ══════════════════════════════════════
+     HEADER
+══════════════════════════════════════ -->
+    <header id="hdr">
+        <a href="#inicio" class="logo">RESULT<span>ISE</span></a>
+        <a href="#formulario" class="btn btn-blue btn-arrow">
+            Asesoría gratuita <span class="arrow">→</span>
+        </a>
+    </header>
+
+    <!-- ══════════════════════════════════════
+     HERO
+══════════════════════════════════════ -->
+    <section class="hero" id="inicio">
+        <div class="hero-bg"></div>
+        <div class="noise"></div>
+        <div class="grid-bg"></div>
+
+        <div class="hero-content">
+            <div class="hero-badge sa up" style="transition-delay:0s">
+                <span class="dot"></span>
+                Sistema de captación para clínicas dentales
+            </div>
+
+            <h1 class="sa up" style="transition-delay:0.1s">
+                Te llenamos la agenda<br>
+                con pacientes que<br>
+                <span class="italic-serif">llegan y firman.</span>
+            </h1>
+
+            <p class="hero-sub sa up" style="transition-delay:0.2s">
+                Implantes y ortodoncia. Pacientes que ya saben el precio, tienen cita confirmada con depósito y están
+                listos para empezar.<br>
+                <strong>Sin no-shows. Sin presupuestos sin cerrar.</strong>
+            </p>
+
+            <div class="hero-proof sa up" style="transition-delay:0.3s">
+                <div class="hero-proof-item">
+                    <span class="pnum">18–22%</span>
+                    <span class="pdesc">no-shows sector dental sin sistema<br><small
+                            style="color:var(--slate-dim)">Hellomatik 2024 · 12.847 clínicas</small></span>
+                </div>
+                <div class="hero-proof-item">
+                    <span class="pnum blue">5–8%</span>
+                    <span class="pdesc">no-shows con depósito previo<br><small style="color:var(--slate-dim)">Mismo
+                            estudio · mejor práctica</small></span>
+                </div>
+                <div class="hero-proof-item">
+                    <span class="pnum blue">80%</span>
+                    <span class="pdesc">aceptación en clínica bien gestionada<br><small
+                            style="color:var(--slate-dim)">Dentaltix · Gestión clínica dental</small></span>
+                </div>
+            </div>
+
+            <div class="hero-cta sa up" style="transition-delay:0.4s">
+                <a href="#formulario" class="btn btn-blue-lg btn-arrow">
+                    Solicitar asesoría gratuita <span class="arrow">→</span>
+                </a>
+                <span class="hero-cta-note">Respuesta en &lt;24h · Sin compromiso · Gratis (valor: 350€)</span>
+            </div>
+        </div>
+
+        <!-- MARQUEE -->
+        <div class="marquee-wrap">
+            <div class="marquee-track">
+                <span class="marquee-item"><span class="mi-dot">●</span> Sin no-shows</span>
+                <span class="marquee-item"><span class="mi-dot">●</span> Pacientes con depósito</span>
+                <span class="marquee-item"><span class="mi-dot">●</span> Google Ads + Meta Ads</span>
+                <span class="marquee-item"><span class="mi-dot">●</span> Agente WhatsApp IA</span>
+                <span class="marquee-item"><span class="mi-dot">●</span> Automatización 24/7</span>
+                <span class="marquee-item"><span class="mi-dot">●</span> Break-even 2 implantes</span>
+                <span class="marquee-item"><span class="mi-dot">●</span> Primeras citas en 7 días</span>
+                <span class="marquee-item"><span class="mi-dot">●</span> Sin no-shows</span>
+                <span class="marquee-item"><span class="mi-dot">●</span> Pacientes con depósito</span>
+                <span class="marquee-item"><span class="mi-dot">●</span> Google Ads + Meta Ads</span>
+                <span class="marquee-item"><span class="mi-dot">●</span> Agente WhatsApp IA</span>
+                <span class="marquee-item"><span class="mi-dot">●</span> Automatización 24/7</span>
+                <span class="marquee-item"><span class="mi-dot">●</span> Break-even 2 implantes</span>
+                <span class="marquee-item"><span class="mi-dot">●</span> Primeras citas en 7 días</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     PROBLEM
+══════════════════════════════════════ -->
+    <section class="problem-section" id="problema">
+        <div class="wrap">
+            <div class="problem-intro">
+                <span class="label sa up">El problema</span>
+                <h2 class="sa up d1">Si tienes una clínica de implantes o ortodoncia,<br>ya lo estás viviendo</h2>
+                <p class="sa up d2">Tres síntomas distintos. Una sola causa: el paciente llega sin preparación ni
+                    compromiso.</p>
+            </div>
+
+            <div class="problems-grid">
+                <div class="prob-card sa up">
+                    <span class="prob-num">01</span>
+                    <div class="prob-icon">🪑</div>
+                    <h4>Citas que no se presentan. Y el sillón quieto.</h4>
+                    <p>Reservaron, confirmaron y no vinieron. Esa hora no se recupera. El equipo espera, la agenda
+                        sangra.</p>
+                    <span class="prob-cite">18–22% de media · Hellomatik Benchmark 2024</span>
+                </div>
+                <div class="prob-card sa up d1">
+                    <span class="prob-num">02</span>
+                    <div class="prob-icon">💬</div>
+                    <h4>Pacientes que piden presupuesto y desaparecen.</h4>
+                    <p>Se van "a pensarlo". 45 minutos de tu equipo para nada. La tasa de aceptación media es de apenas
+                        un tercio.</p>
+                    <span class="prob-cite">~35% aceptación media sin sistema · Dentaltix</span>
+                </div>
+                <div class="prob-card sa up d2">
+                    <span class="prob-num">03</span>
+                    <div class="prob-icon">📞</div>
+                    <h4>Tu recepcionista gestiona el caos, no a los pacientes.</h4>
+                    <p>Confirmar citas, hacer seguimientos, responder WhatsApps. Tiempo que no factura, energía que se
+                        agota.</p>
+                    <span class="prob-cite">~2h/día en gestión de leads no cualificados</span>
+                </div>
+            </div>
+
+            <p style="text-align:center; margin-top:2.5rem; color:var(--slate-dim); font-size:0.85rem;"
+                class="sa up d3">
+                Los tres tienen la misma causa: el paciente llega sin preparación ni compromiso.
+            </p>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     SYSTEM
+══════════════════════════════════════ -->
+    <section class="system-section" id="sistema">
+        <div class="system-glow"></div>
+        <div class="wrap">
+            <div class="system-layout">
+                <div class="system-left sa left">
+                    <span class="label">El sistema</span>
+                    <h2>Cuatro fases que convierten un clic en un paciente con depósito pagado.</h2>
+                    <p>Automatizamos todo el proceso de captación y cualificación para que a tu clínica solo lleguen
+                        pacientes con intención real, información completa y compromiso económico previo.</p>
+                    <a href="#formulario" class="btn btn-blue btn-arrow">
+                        Ver cómo funciona en tu clínica <span class="arrow">→</span>
+                    </a>
+                    <div class="sys-promise sa up d2">
+                        <p>⚡ Break-even estimado: con solo <strong>2 implantes/mes</strong> ya cubres el coste total de
+                            RESULTISE.</p>
+                    </div>
+                </div>
+
+                <div class="steps" id="stepsEl">
+                    <div class="step lit sa right">
+                        <span class="step-n">01</span>
+                        <div class="step-body">
+                            <h4>Captamos con intención verificada</h4>
+                            <p>Google Ads + Meta Ads. Solo captamos personas que buscan activamente el tratamiento en
+                                este momento. No curiosos, no comparadores de precio.</p>
+                            <span class="step-tag">Alta intención de compra</span>
+                        </div>
+                    </div>
+                    <div class="step sa right d1">
+                        <span class="step-n">02</span>
+                        <div class="step-body">
+                            <h4>Filtramos con formulario + depósito</h4>
+                            <p>Formulario con preguntas clave. Solo pasan quienes tienen intención real. El paciente
+                                paga una señal antes de venir — los indecisos se auto-eliminan.</p>
+                            <span class="step-tag">No-shows del 5–8%</span>
+                        </div>
+                    </div>
+                    <div class="step sa right d2">
+                        <span class="step-n">03</span>
+                        <div class="step-body">
+                            <h4>Preparamos al paciente</h4>
+                            <p>Email automático con información del tratamiento, rango de precio y proceso. Llega
+                                sabiendo qué quiere y cuánto cuesta. Tu equipo cierra, no explica.</p>
+                            <span class="step-tag">100% automatizado</span>
+                        </div>
+                    </div>
+                    <div class="step sa right d3">
+                        <span class="step-n">04</span>
+                        <div class="step-body">
+                            <h4>Acuden listos. Tu equipo solo trata.</h4>
+                            <p>El paciente llega informado, con el depósito pagado y sin excusas. La aceptación sube
+                                sola. Tú te centras en odontología, no en ventas.</p>
+                            <span class="step-tag">Agenda sin huecos</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     WHY
+══════════════════════════════════════ -->
+    <section class="why-section">
+        <div class="wrap">
+            <div class="why-header">
+                <span class="label sa up">Por qué RESULTISE</span>
+                <h2 class="sa up d1">No es publicidad.<br>Es un sistema completo.</h2>
+                <p class="sa up d2">La publicidad atrae. El sistema convierte. Nosotros hacemos las dos cosas y te
+                    entregamos el resultado, no las tareas.</p>
+            </div>
+
+            <div class="why-grid">
+                <div class="why-card sa up">
+                    <div class="why-card-no">01 — Rendimiento</div>
+                    <h4>Break-even en 2 tratamientos</h4>
+                    <p>Con un ticket medio de implante completo (1.250€ · Key-Stone 2024 · 400 clínicas), cerrar dos
+                        casos al mes cubre el coste total del sistema. El resto es beneficio neto.</p>
+                </div>
+                <div class="why-card sa up d1">
+                    <div class="why-card-no">02 — Velocidad</div>
+                    <h4>Primeras citas en 7 días</h4>
+                    <p>48 horas para activar el sistema. La primera semana ya tienes citas confirmadas con depósito en
+                        la agenda. Sin periodos de espera prolongados ni configuraciones eternas.</p>
+                </div>
+                <div class="why-card sa up d2">
+                    <div class="why-card-no">03 — Automatización</div>
+                    <h4>Tu recepción trabaja sola</h4>
+                    <p>Agente WhatsApp con IA que filtra, informa y agenda automáticamente las 24 horas. Tu equipo deja
+                        de gestionar caos y se centra en lo que genera valor: el paciente en silla.</p>
+                </div>
+                <div class="why-card sa up d3">
+                    <div class="why-card-no">04 — Transparencia</div>
+                    <h4>Sin letra pequeña. Sin sorpresas.</h4>
+                    <p>Precios fijos publicados. Reportes mensuales reales. Garantía documentada: si el mes 1 no
+                        generamos 12 citas con depósito, el setup es gratis. Punto.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     SPLIT — DATA / IMPACT
+══════════════════════════════════════ -->
+    <div class="split-section">
+        <div class="split-left">
+            <div class="split-left-bg"></div>
+            <span class="label sa up">El impacto real</span>
+            <h2 class="sa up d1">El problema no es la publicidad.<br>Es lo que pasa <span
+                    class="italic-serif">después.</span></h2>
+            <p class="sa up d2">
+                <strong>Para tu clínica:</strong> campañas que atraen, filtros que cualifican y automatizaciones que
+                convierten. Tú ves el resultado final — pacientes con cita y depósito — sin gestionar el proceso.
+            </p>
+            <p class="sa up d3">
+                <strong>Para el paciente:</strong> llega sin sorpresas. Recibe la información, el rango de precios y el
+                proceso antes de pisar tu clínica. La primera visita es confirmación, no descubrimiento.
+            </p>
+            <a href="#formulario" class="btn btn-blue btn-arrow sa up d4">
+                Ver análisis de mi clínica <span class="arrow">→</span>
+            </a>
+        </div>
+
+        <div class="split-right">
+            <div class="data-block sa right">
+                <div class="db-stat">18–22%</div>
+                <div class="db-label">No-shows en el sector dental español sin sistema</div>
+                <div class="db-source">Hellomatik Benchmark 2024 · 12.847 clínicas</div>
+            </div>
+            <div class="data-block sa right d1" style="margin-top:1px">
+                <div class="db-stat">5–8%</div>
+                <div class="db-label">No-shows con sistema de depósito previo</div>
+                <div class="db-source">Mismo estudio · mejor práctica documentada</div>
+            </div>
+            <div class="data-block sa right d2" style="margin-top:1px">
+                <div class="db-stat">~35%</div>
+                <div class="db-label">Tasa de aceptación media sin sistema</div>
+                <div class="db-source">Dentaltix · Expertos en gestión clínica dental</div>
+            </div>
+            <div class="data-block sa right d3" style="margin-top:1px">
+                <div class="db-stat">1.250€</div>
+                <div class="db-label">Ticket medio implante completo España 2024</div>
+                <div class="db-source">Key-Stone 2024 · 400 clínicas · fase quirúrgica + corona</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════
+     WHAT'S INCLUDED
+══════════════════════════════════════ -->
+    <section class="includes-section">
+        <div class="wrap">
+            <div class="includes-header">
+                <span class="label sa up">Qué incluye</span>
+                <h2 class="sa up d1">Todo lo que tu clínica<br>necesita para crecer</h2>
+                <p class="sa up d2">Un sistema completo. Sin herramientas dispersas, sin gestión manual, sin excusas.
+                </p>
+            </div>
+
+            <div class="includes-grid">
+                <div class="inc-card sa up">
+                    <div class="inc-icon">🎯</div>
+                    <h4>Captación de alta intención</h4>
+                    <p>Campañas en Google Ads y Meta Ads segmentadas para pacientes que buscan implantes y ortodoncia
+                        activamente en tu zona.</p>
+                </div>
+                <div class="inc-card sa up d1">
+                    <div class="inc-icon">🖥️</div>
+                    <h4>Landing específica por tratamiento</h4>
+                    <p>Página optimizada para convertir, con información del tratamiento, rango de precios y formulario
+                        de cualificación integrado.</p>
+                </div>
+                <div class="inc-card sa up d2">
+                    <div class="inc-icon">⚡</div>
+                    <h4>Automatización completa</h4>
+                    <p>Emails automáticos, pasarela de depósito, confirmación de cita y agente WhatsApp con IA. Funciona
+                        solo, 24/7, sin intervención.</p>
+                </div>
+                <div class="inc-card sa up d3">
+                    <div class="inc-icon">📊</div>
+                    <h4>Optimización continua</h4>
+                    <p>Seguimiento mensual de campañas, análisis de conversión y ajustes constantes. El sistema mejora
+                        semana a semana.</p>
+                </div>
+                <div class="inc-card sa up d4">
+                    <div class="inc-icon">🧠</div>
+                    <h4>Onboarding y formación</h4>
+                    <p>Formamos a tu equipo en el nuevo flujo. En 48 horas estáis listos para recibir las primeras citas
+                        cualificadas con depósito.</p>
+                </div>
+                <div class="inc-card sa up d5">
+                    <div class="inc-icon">📑</div>
+                    <h4>Reporting mensual real</h4>
+                    <p>Informe mensual con métricas reales: citas generadas, aceptaciones, coste por paciente. Tomas
+                        decisiones con datos.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     FAQ
+══════════════════════════════════════ -->
+    <section class="faq-section" id="faq">
+        <div class="wrap">
+            <div class="faq-layout">
+                <div class="faq-left">
+                    <span class="label sa up">Preguntas reales</span>
+                    <h2 class="sa up d1">Lo que te estarás preguntando</h2>
+                    <p class="sa up d2">Respuestas directas. Sin evasivas. Si tienes alguna más, la asesoría es
+                        gratuita.</p>
+                    <a href="#formulario" class="btn btn-outline btn-arrow sa up d3">
+                        Hablar con el equipo <span class="arrow">→</span>
+                    </a>
+                </div>
+
+                <div class="faq-list sa up d1">
+                    <div class="faq-item open">
+                        <div class="faq-q" onclick="toggleFaq(this)">
+                            <span class="qt">¿Y si los pacientes no vienen igual?</span>
+                            <span class="faq-chevron">+</span>
+                        </div>
+                        <div class="faq-a">
+                            <p>Un paciente que paga 100–200€ para reservar no falta. Ese compromiso económico baja las
+                                inasistencias del 18–22% del sector al 5–8%.
+                                <br><br>El dinero ya invertido crea una barrera psicológica y financiera que los
+                                recordatorios y llamadas nunca consiguen.
+                            </p>
+                            <span class="faq-badge">Hellomatik Benchmark 2024 · 12.847 clínicas</span>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-q" onclick="toggleFaq(this)">
+                            <span class="qt">Ya gasto en publicidad y me llegan leads malos</span>
+                            <span class="faq-chevron">+</span>
+                        </div>
+                        <div class="faq-a">
+                            <p>El problema no es la publicidad — es lo que pasa después. Los leads malos no son un
+                                problema de tráfico, son un problema de filtro.
+                                <br><br>Cualificamos antes de que lleguen a ti: formulario específico, información del
+                                tratamiento, rango de precio y depósito. Solo entra quien está listo. La conversión
+                                ocurre antes de la cita.
+                            </p>
+                            <span class="faq-badge">La conversión ocurre antes de la cita →</span>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-q" onclick="toggleFaq(this)">
+                            <span class="qt">¿Cuánto tiempo hasta ver resultados?</span>
+                            <span class="faq-chevron">+</span>
+                        </div>
+                        <div class="faq-a">
+                            <p>48 horas para activar el sistema. Primeras citas confirmadas en la primera semana. Con un
+                                ticket medio de 1.250€, el break-even son 2 tratamientos cerrados.
+                                <br><br>No somos una agencia que tarda 3 meses en arrancar. El sistema está diseñado
+                                para generar resultados desde el primer momento.
+                            </p>
+                            <span class="faq-badge">Primeras citas en 7 días desde el lanzamiento</span>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-q" onclick="toggleFaq(this)">
+                            <span class="qt">¿Qué tipo de clínicas pueden usar RESULTISE?</span>
+                            <span class="faq-chevron">+</span>
+                        </div>
+                        <div class="faq-a">
+                            <p>Solo funciona si tus tratamientos principales superan los 1.500€ de ticket medio.
+                                Implantes, ortodoncia, estética de alta gama.
+                                <br><br>Si tu clínica trabaja con tratamientos de ticket bajo, te lo decimos antes de
+                                empezar y no perdemos el tiempo de ninguno de los dos.
+                            </p>
+                            <span class="faq-badge">Ticket mínimo recomendado: 1.500€</span>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-q" onclick="toggleFaq(this)">
+                            <span class="qt">¿Qué pasa si no se cumplen los resultados?</span>
+                            <span class="faq-chevron">+</span>
+                        </div>
+                        <div class="faq-a">
+                            <p>Si en el primer mes activo no generamos al menos 12 citas con depósito pagado, el setup
+                                (1.500€) es completamente gratis. Sin condiciones, sin letra pequeña.
+                                <br><br>Ponemos el dinero donde está nuestra confianza.
+                            </p>
+                            <span class="faq-badge">Garantía documentada — sin condiciones</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     PRICING
+══════════════════════════════════════ -->
+    <section class="pricing-section" id="precios">
+        <div class="wrap">
+            <div class="pricing-header">
+                <span class="label sa up">Inversión</span>
+                <h2 class="sa up d1">Transparencia total<br>desde el primer día.</h2>
+                <p class="sa up d2">Sin letra pequeña. Sin sorpresas. Solo funciona si tus tratamientos superan los
+                    1.500€ de ticket — si no es así, te lo decimos antes de empezar.</p>
+            </div>
+
+            <div class="pricing-grid">
+                <div class="price-card sa up">
+                    <div class="price-type">Pago único</div>
+                    <div class="price-name">Setup del sistema</div>
+                    <div class="price-amount">
+                        <span class="pa-cur">€</span>
+                        <span class="pa-num">1.500</span>
+                    </div>
+                    <p class="price-note">Fraccionable en 3 × 500€ durante los primeros 3 meses</p>
+                    <ul class="price-features">
+                        <li>Landing específica por tratamiento</li>
+                        <li>Campañas Google Ads + Meta Ads</li>
+                        <li>Automatizaciones email + depósito + calendario</li>
+                        <li>Agente WhatsApp IA configurado</li>
+                        <li>Onboarding y formación al equipo</li>
+                    </ul>
+                    <a href="#formulario" class="btn btn-outline" style="width:100%; justify-content:center;">Empezar
+                        →</a>
+                </div>
+
+                <div class="price-card featured sa up d1">
+                    <div class="price-type">Mensual recurrente</div>
+                    <div class="price-name">Fee de gestión</div>
+                    <div class="price-amount">
+                        <span class="pa-cur">€</span>
+                        <span class="pa-num">1.500</span>
+                        <span class="pa-per">/mes</span>
+                    </div>
+                    <p class="price-note">A partir del primer mes activo · No incluye presupuesto de publicidad (va
+                        directo a plataformas)</p>
+                    <ul class="price-features">
+                        <li>Gestión y optimización de campañas activas</li>
+                        <li>Seguimiento y mejora continua de conversión</li>
+                        <li>Reportes mensuales de rendimiento</li>
+                        <li>Soporte directo y ajustes del sistema</li>
+                        <li>Actualización de automatizaciones</li>
+                    </ul>
+                    <a href="#formulario" class="btn btn-blue" style="width:100%; justify-content:center;">Solicitar
+                        asesoría →</a>
+                    <div class="guarantee-box">⚡ Garantía: si el mes 1 no generamos 12 citas con depósito, el setup es
+                        gratis.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     CTA CLOSING
+══════════════════════════════════════ -->
+    <section class="cta-section">
+        <div class="cta-bg"></div>
+        <div class="cta-bigtext">RESULTISE</div>
+        <div class="cta-content">
+            <span class="label" style="justify-content:center;">El siguiente paso</span>
+            <h2 class="sa scale">
+                Pacientes que firman.<br>
+                Agenda sin huecos.<br>
+                <span class="italic-serif">Clínica que crece.</span>
+            </h2>
+            <p class="sa up d1">
+                Analizamos tu clínica. Te mostramos qué podemos generar en tu zona. Te damos los datos reales antes de
+                comprometerte. Sin presión. Sin compromiso.
+            </p>
+            <a href="#formulario" class="btn btn-blue-lg btn-arrow sa up d2">
+                Solicitar asesoría gratuita (0€) <span class="arrow">→</span>
+            </a>
+            <div class="cta-trust sa up d3">
+                <div class="cta-trust-item"><span class="tick">✓</span> Respuesta en &lt;24h</div>
+                <div class="cta-trust-item"><span class="tick">✓</span> Sin compromiso</div>
+                <div class="cta-trust-item"><span class="tick">✓</span> Análisis real de tu clínica</div>
+                <div class="cta-trust-item"><span class="tick">✓</span> Datos protegidos</div>
+                <div class="cta-trust-item"><span class="tick">✓</span> Valor habitual: 350€ → Gratis</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     FORM
+══════════════════════════════════════ -->
+    <section class="form-section" id="formulario">
+        <div class="wrap">
+            <div class="form-layout">
+                <div class="form-left sa left">
+                    <span class="label">Asesoría gratuita</span>
+                    <h2>Pacientes que<br><span class="italic-serif">firman. Ahora.</span></h2>
+                    <p>Una consultoría de marketing dental cuesta de media 350€ en agencias especializadas. Te la
+                        hacemos gratis para que veas el potencial real antes de comprometerte.</p>
+
+                    <div class="form-value-prop">
+                        <div class="fvp-item">
+                            <div class="fvp-icon">✓</div>
+                            <div class="fvp-text">
+                                Tu agenda llena de pacientes con depósito previo
+                                <span>Los no-shows bajan del 18–22% al 5–8% · Hellomatik 2024</span>
+                            </div>
+                        </div>
+                        <div class="fvp-item">
+                            <div class="fvp-icon">✓</div>
+                            <div class="fvp-text">
+                                Pacientes que llegan sabiendo el precio
+                                <span>Tu equipo cierra, no explica. Aceptación objetivo: 80% · Dentaltix</span>
+                            </div>
+                        </div>
+                        <div class="fvp-item">
+                            <div class="fvp-icon">✓</div>
+                            <div class="fvp-text">
+                                Tu recepción deja de gestionar caos
+                                <span>Filtra, informa y agenda sola. 24/7, sin errores.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="value-compare sa up d4">
+                        <div class="vc-item">
+                            <div class="vc-num">350€</div>
+                            <div class="vc-label">Consultoría en agencias</div>
+                        </div>
+                        <div class="vc-arrow">→</div>
+                        <div class="vc-item active">
+                            <div class="vc-num">0€</div>
+                            <div class="vc-label">Para ti, ahora</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-box sa up d1">
+                    <div class="form-title">Asesoría personalizada</div>
+                    <div class="form-subtitle">Respuesta en menos de 24h · Sin compromiso · Solo datos reales</div>
+
+                    <div class="fg">
+                        <label class="fl">Nombre de la clínica</label>
+                        <input type="text" class="fi" placeholder="Clínica Dental Ejemplo">
+                    </div>
+
+                    <div class="fg-2">
+                        <div class="fg">
+                            <label class="fl">Ciudad</label>
+                            <input type="text" class="fi" placeholder="Madrid">
+                        </div>
+                        <div class="fg">
+                            <label class="fl">Tratamiento principal</label>
+                            <select class="fs">
+                                <option value="">Selecciona...</option>
+                                <option>Implantes dentales</option>
+                                <option>Ortodoncia invisible</option>
+                                <option>Implantes + Ortodoncia</option>
+                                <option>Estética dental</option>
+                                <option>Clínica general</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="fg">
+                        <label class="fl">Tasa de aceptación de presupuestos</label>
+                        <select class="fs">
+                            <option value="">Selecciona tu situación actual...</option>
+                            <option>Menos del 30%</option>
+                            <option>30 – 50%</option>
+                            <option>Más del 50%</option>
+                            <option>No lo mido</option>
+                        </select>
+                    </div>
+
+                    <div class="fg-2">
+                        <div class="fg">
+                            <label class="fl">Teléfono</label>
+                            <input type="tel" class="fi" placeholder="+34 600 000 000">
+                        </div>
+                        <div class="fg">
+                            <label class="fl">Email</label>
+                            <input type="email" class="fi" placeholder="hola@clinica.es">
+                        </div>
+                    </div>
+
+                    <button class="form-submit" id="submitBtn">
+                        Quiero llenar mi agenda →
+                    </button>
+                    <div class="form-footer">
+                        <p>Analizamos tu clínica y te llamamos en menos de 24h. Sin compromiso.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════════════════════════════════
+     FOOTER
+══════════════════════════════════════ -->
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">RESULT<span>ISE</span></div>
+            <p class="footer-copy">© 2025 Resultise · Sistema de captación para clínicas dentales</p>
+            <div class="footer-legal">
+                <a href="#">Privacidad</a>
+                <a href="#">Términos</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ══════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════ -->
+    <script>
+        /* ─── CURSOR GLOW ─── */
+        const cg = document.getElementById('cg');
+        document.addEventListener('mousemove', e => {
+            cg.style.left = e.clientX + 'px';
+            cg.style.top = e.clientY + 'px';
+        });
+
+        /* ─── HEADER SCROLL ─── */
+        const hdr = document.getElementById('hdr');
+        window.addEventListener('scroll', () => {
+            hdr.classList.toggle('scrolled', window.scrollY > 50);
+        }, { passive: true });
+
+        /* ─── SCROLL ANIMATIONS ─── */
+        const saEls = document.querySelectorAll('.sa');
+        const saObs = new IntersectionObserver((entries) => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+        }, { threshold: 0.12 });
+        saEls.forEach(el => saObs.observe(el));
+
+        /* ─── STEP LIGHTING ON SCROLL ─── */
+        const steps = document.querySelectorAll('.step');
+        if (steps.length) {
+            const sObs = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) {
+                        steps.forEach(s => s.classList.remove('lit'));
+                        e.target.classList.add('lit');
+                    }
+                });
+            }, { threshold: 0.6, rootMargin: '-80px 0px -200px 0px' });
+            steps.forEach(s => sObs.observe(s));
+        }
+
+        /* ─── FAQ TOGGLE ─── */
+        function toggleFaq(btn) {
+            const item = btn.closest('.faq-item');
+            const isOpen = item.classList.contains('open');
+            document.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
+            if (!isOpen) item.classList.add('open');
+        }
+
+        /* ─── FORM SUBMIT ─── */
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.addEventListener('click', function () {
+            const btn = this;
+            btn.textContent = '✓ Solicitud recibida — Te llamamos en menos de 24h';
+            btn.style.background = 'rgba(34,211,160,0.15)';
+            btn.style.color = '#22d3a0';
+            btn.style.border = '1px solid rgba(34,211,160,0.4)';
+            btn.style.transform = 'none';
+            btn.style.boxShadow = 'none';
+            btn.disabled = true;
+        });
+
+        /* ─── HERO COUNTER ANIMATION ─── */
+        function animateCounters() {
+            document.querySelectorAll('.pnum').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(10px)';
+                el.style.transition = 'opacity 0.5s, transform 0.5s';
+                setTimeout(() => {
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, 400 + Math.random() * 300);
+            });
+        }
+        window.addEventListener('load', animateCounters);
+
+        /* ─── MARQUEE PAUSE ON HOVER ─── */
+        const mq = document.querySelector('.marquee-track');
+        if (mq) {
+            mq.addEventListener('mouseenter', () => mq.style.animationPlayState = 'paused');
+            mq.addEventListener('mouseleave', () => mq.style.animationPlayState = 'running');
+        }
+
+        /* ─── CARD TILT MICRO-INTERACTION ─── */
+        document.querySelectorAll('.inc-card, .why-card, .prob-card, .price-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const r = card.getBoundingClientRect();
+                const x = e.clientX - r.left;
+                const y = e.clientY - r.top;
+                const cx = r.width / 2;
+                const cy = r.height / 2;
+                const tiltX = ((y - cy) / cy) * 3;
+                const tiltY = ((cx - x) / cx) * 3;
+                card.style.transform = `perspective(800px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) translateY(-4px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+                card.style.transition = 'transform 0.4s ease';
+            });
+        });
+    </script>
+</body>
+
+</html>
